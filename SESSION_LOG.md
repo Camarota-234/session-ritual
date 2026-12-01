@@ -1,5 +1,11 @@
 # Log de sessões — session-ritual
 
+## 2026-12-01 — 2.0.3: detached worktree (sessão no vault, pc)
+### checkpoint 14:57
+- **Done:** worktree em detached HEAD passa a receber a linha `Feature branch:`; `references/branches.md` diz "detached included"; teste novo nas duas suítes (ps1 e sh, as três suítes bash verdes); 2.0.3 (`73ef753`) publicada e instalada. Motivo: o Orca cria worktrees por tarefa, alguns em detached HEAD; a regra do STATE em branch já existia e valia para eles.
+- **Done, not exercised:** a linha numa sessão real do Orca.
+- **Pending:** exercitar no worktree `Avex-Nexus`.
+
 ## 2026-10-28 — 2.0.2: STATE de 120 linhas com alvos por seção; commit antes do pull (sessão no constance-flow-dash)
 - **Summary:** o fechamento do dia no Constance precisou de duas rodadas de corte e falhou no pull antes do commit; a 2.0.2 sobe o teto e corrige a ordem.
 - **Done:** `references/files.md` (limites rígidos: 120 linhas e `## Now` 7; o resto vira alvo), `session-end` passo 3 e passo 7 (commit → `pull --rebase --autostash` → push), teste `own STATE <= 120`, CHANGELOG, versão 2.0.2 (`ff42b43`); os três testes verdes; marketplace e plugin atualizados no pc.

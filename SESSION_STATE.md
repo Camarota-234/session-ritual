@@ -10,6 +10,10 @@ The author's personal extension lives in `Camarota-234/claude-config` (`ritual-e
 
 ## In progress
 
+### 2.0.3 — detached worktree, on `main` (since 01/12)
+- Done: `session-start.ps1`/`.sh` print the `Feature branch:` line in a detached-HEAD worktree too (Orca, agent isolation); a detached main checkout still does not. Tests green in both shells (`73ef753`), installed on the pc.
+- Next step: in an Orca worktree session, check the briefing shows the `Feature branch:` line.
+
 ### 2.0 rollout — exercise it, on `main` (since 21/10)
 - Spec: `docs/superpowers/specs/2026-10-21-session-ritual-2.0-design.md`; plan: `docs/superpowers/plans/2026-10-21-session-ritual-2.0.md`, tasks 1–12 done (this file migrated by hand; `claude-config` pushed 22/10).
 - Live on this PC since 22/10: `v2.0` fast-forwarded into `main` and pushed, marketplaces updated, plugin 2.0.0 installed (needs a restart to load), `sync-global.ps1` run. Not tagged: `skill-creator` first.
