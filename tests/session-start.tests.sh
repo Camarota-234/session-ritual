@@ -128,6 +128,8 @@ assert_no_match "$o" 'Not a git repository' 'worktree: recognized as a repo'
 assert_match "$o" '^- Branch: feat/wt$' 'worktree: branch line'
 r2=$(make_repo wt-withsib); make_state "$r2" "$(printf -- '---\nlast-session: 2000-01-01\n---\n**Sibling repos:** `%s` — a worktree.\n## In progress' "$wt")"
 expect "$([ "$(run "$r2" | grep -c '^### ')" -eq 2 ]; echo $?)" 'worktree as sibling: two blocks'
+wtd="$TEST_BASE/wt-detached"; git -C "$r" worktree add -q --detach "$wtd" 2> /dev/null
+assert_match "$(run "$wtd")" 'Feature branch: STATE is owned by' 'detached worktree: ownership line'
 
 # behind remote, pull fast-forward, pull diverged (local bare remote, no network)
 r=$(make_repo behind); bare="$TEST_BASE/behind.git"

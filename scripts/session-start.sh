@@ -111,7 +111,14 @@ report() { # report <root> <pull 0|1>
     n=$(printf '%s' "$head" | grep -oE 'behind [0-9]+' | grep -oE '[0-9]+'); [ -n "$n" ] && pos="$pos — **$n commit(s) behind remote**"
     echo "- Branch: $branch$pos"
     main=$(main_branch "$root")
-    if [ "$branch" != '(detached)' ] && [ -n "$main" ] && [ "$branch" != "$main" ] && [ "$sdir" = "$root" ]; then
+    # A detached worktree (Orca, agent isolation) is not main either; a detached main checkout is.
+    feature=0
+    if [ "$branch" = '(detached)' ]; then
+        [ "$(git -C "$root" rev-parse --path-format=absolute --git-dir 2> /dev/null)" != "$(git -C "$root" rev-parse --path-format=absolute --git-common-dir 2> /dev/null)" ] && feature=1
+    elif [ "$branch" != "$main" ]; then
+        feature=1
+    fi
+    if [ "$feature" = 1 ] && [ -n "$main" ] && [ "$sdir" = "$root" ]; then
         echo "- Feature branch: STATE is owned by \`$main\`; this branch writes only its \`## In progress\` block and the LOG."
     fi
     echo "- Last commit: $(git -C "$root" log --oneline -1 2> /dev/null)"

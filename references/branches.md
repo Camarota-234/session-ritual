@@ -12,7 +12,7 @@ every branch writes the STATE whole.
 
 - **The STATE belongs to the main branch** (`main`, `master`, or what `origin/HEAD` points to).
   Only `session-end` on the main branch rewrites it whole.
-- **On a feature branch or worktree**, `session-checkpoint` and `session-end` write:
+- **On a feature branch or worktree** (detached included), `session-checkpoint` and `session-end` write:
   - the LOG (the day's entry, as usual);
   - their **own block** in `## In progress` (title ending with the branch name);
   - nothing in `## Current state`, `## To exercise`, `## Now`, `## Blocked`, `## Deferred`, `## Debt`.

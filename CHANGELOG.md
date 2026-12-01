@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.3 — 2026-12-01
+
+- **Detached worktree:** a worktree on a detached HEAD (Orca, agent isolation) now gets the
+  `Feature branch:` ownership line too. A detached main checkout still does not.
+
 ## 2.0.2 — 2026-10-28
 
 - **STATE limits:** 120 lines in all (was 80) and `## Now` at 7 are the only hard limits; the

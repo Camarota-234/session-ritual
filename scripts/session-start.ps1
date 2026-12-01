@@ -118,7 +118,10 @@ function Report([string]$root, [bool]$pull) {
     if ($head -match 'behind (\d+)') { $pos += " — **$($Matches[1]) commit(s) behind remote**" }
     Write-Output "- Branch: $branch$pos"
     $main = Get-MainBranch $root
-    if ($branch -ne '(detached)' -and $main -and $branch -ne $main -and ($info.Dir -eq $root)) {
+    # A detached worktree (Orca, agent isolation) is not main either; a detached main checkout is.
+    $isWorktree = (git -C $root rev-parse --path-format=absolute --git-dir 2>$null) -ne (git -C $root rev-parse --path-format=absolute --git-common-dir 2>$null)
+    $isFeature = if ($branch -eq '(detached)') { $isWorktree } else { $branch -ne $main }
+    if ($main -and $isFeature -and ($info.Dir -eq $root)) {
         Write-Output "- Feature branch: STATE is owned by ``$main``; this branch writes only its ``## In progress`` block and the LOG."
     }
     Write-Output "- Last commit: $(git -C $root log --oneline -1 2>$null)"

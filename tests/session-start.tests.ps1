@@ -155,6 +155,9 @@ try {
     Expect ($o -match '(?m)^- Branch: feat/wt') 'worktree: branch line'
     $r2 = New-Repo 'wt-withsib'; Set-State $r2 (@('---', 'last-session: 2000-01-01', '---', ('**Sibling repos:** ' + $bt + $wt + $bt + ' — a worktree.'), '## In progress') -join "`n")
     Expect (([regex]::Matches((Run $r2), '(?m)^### ')).Count -eq 2) 'worktree as sibling: two blocks'
+    $wtd = Join-Path $base 'wt-detached'
+    git -C $r worktree add -q --detach $wtd 2>$null
+    Expect ((Run $wtd) -match 'Feature branch: STATE is owned by') 'detached worktree: ownership line'
 
     # behind remote, pull fast-forward, pull diverged (local bare remote, no network)
     $r = New-Repo 'behind'; $bare = Join-Path $base 'behind.git'
