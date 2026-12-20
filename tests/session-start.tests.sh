@@ -61,6 +61,8 @@ r=$(make_repo legacy); make_state "$r" "$state1x"
 assert_match "$(run "$r")" '^- \*\*STATE in 1\.x format\*\* — migrate before the briefing: see references/adoption\.md\.$' 'STATE 1.x: legacy line'
 r=$(make_repo modern); make_state "$r" "$state20"
 assert_no_match "$(run "$r")" '1\.x format' 'STATE 2.0: no legacy line'
+r=$(make_repo modern30); make_state "$r" "$(printf '%s' "$state20" | sed 's/^## In progress$/## WIP/')"
+assert_no_match "$(run "$r")" '1.x format' 'STATE 3.0 (## WIP): no legacy line'
 r=$(make_repo toexercise); make_state "$r" '---
 last-session: 2000-01-01
 ---
@@ -92,7 +94,7 @@ assert_match "$o" '\(2000-01-01\)' 'CRLF state: last-session still read'
 # feature branch
 r=$(make_repo feature); git -C "$r" checkout -q -b feat/x; o=$(run "$r")
 assert_match "$o" '^- Branch: feat/x$' 'feature branch: branch name'
-assert_match "$o" '^- Feature branch: STATE is owned by `main`; this branch writes only its `## In progress` block and the LOG\.$' 'feature branch: ownership line'
+assert_match "$o" '^- Feature branch: STATE is owned by `main`; this branch writes only its `## WIP` block and the LOG\.$' 'feature branch: ownership line'
 
 # master as main
 r=$(make_repo master master); o=$(run "$r")

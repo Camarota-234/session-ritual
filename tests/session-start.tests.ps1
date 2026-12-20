@@ -97,6 +97,8 @@ try {
     # STATE 2.0
     $r = New-Repo 'modern'; Set-State $r $state20
     Expect ((Run $r) -notmatch '1\.x format') 'STATE 2.0: no legacy line'
+    $r = New-Repo 'modern30'; Set-State $r ($state20 -replace '(?m)^## In progress$', '## WIP')
+    Expect ((Run $r) -notmatch '1.x format') 'STATE 3.0 (## WIP): no legacy line'
     $stateEx = (@('---', 'last-session: 2000-01-01', '---', '## In progress', '## Current state', '- x', '## To exercise', '- y — **proof:** z (since 01/01)', '## Now', '1. z') -join "`n")
     $r = New-Repo 'toexercise'; Set-State $r $stateEx
     Expect ((Run $r) -notmatch '1\.x format') 'STATE 2.0 with ## To exercise: no legacy line'
@@ -123,7 +125,7 @@ try {
     $r = New-Repo 'feature'; git -C $r checkout -q -b feat/x
     $o = Run $r
     Expect ($o -match '(?m)^- Branch: feat/x') 'feature branch: branch name'
-    Expect ($o -match 'Feature branch: STATE is owned by `main`; this branch writes only its `## In progress` block and the LOG\.') 'feature branch: ownership line'
+    Expect ($o -match 'Feature branch: STATE is owned by `main`; this branch writes only its `## WIP` block and the LOG\.') 'feature branch: ownership line'
 
     # master as main
     $r = New-Repo 'master' 'master'

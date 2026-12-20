@@ -70,7 +70,7 @@ last_session_date() {
     read_state "$1" | grep -oE '^(last-session|ultima-sessao):[[:space:]]*[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -n 1 | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}$'
 }
 is_legacy_state() {
-    [ -f "$(state_dir "$1")/SESSION_STATE.md" ] && ! read_state "$1" | grep -qx '## In progress'
+    [ -f "$(state_dir "$1")/SESSION_STATE.md" ] && ! read_state "$1" | grep -qxE '## (WIP|In progress)'
 }
 
 report() { # report <root> <pull 0|1>
@@ -119,7 +119,7 @@ report() { # report <root> <pull 0|1>
         feature=1
     fi
     if [ "$feature" = 1 ] && [ -n "$main" ] && [ "$sdir" = "$root" ]; then
-        echo "- Feature branch: STATE is owned by \`$main\`; this branch writes only its \`## In progress\` block and the LOG."
+        echo "- Feature branch: STATE is owned by \`$main\`; this branch writes only its \`## WIP\` block and the LOG."
     fi
     echo "- Last commit: $(git -C "$root" log --oneline -1 2> /dev/null)"
     if is_legacy_state "$root"; then

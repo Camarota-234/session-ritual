@@ -77,7 +77,7 @@ function Get-LastSessionDate([string]$root) {
 function Test-LegacyState([string]$root) {
     $lines = Read-State $root
     if ($null -eq $lines) { return $false }
-    return -not ($lines | Where-Object { $_ -match '^## In progress$' })
+    return -not ($lines | Where-Object { $_ -match '^## (WIP|In progress)$' })
 }
 
 function Report([string]$root, [bool]$pull) {
@@ -122,7 +122,7 @@ function Report([string]$root, [bool]$pull) {
     $isWorktree = (git -C $root rev-parse --path-format=absolute --git-dir 2>$null) -ne (git -C $root rev-parse --path-format=absolute --git-common-dir 2>$null)
     $isFeature = if ($branch -eq '(detached)') { $isWorktree } else { $branch -ne $main }
     if ($main -and $isFeature -and ($info.Dir -eq $root)) {
-        Write-Output "- Feature branch: STATE is owned by ``$main``; this branch writes only its ``## In progress`` block and the LOG."
+        Write-Output "- Feature branch: STATE is owned by ``$main``; this branch writes only its ``## WIP`` block and the LOG."
     }
     Write-Output "- Last commit: $(git -C $root log --oneline -1 2>$null)"
     if (Test-LegacyState $root) {
