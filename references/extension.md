@@ -13,11 +13,11 @@ with three sections, each a list of steps in natural language:
 | Section | When it runs |
 |---|---|
 | `## Start` | in `session-start`, after reading the two files, before the briefing |
-| `## End` | in `session-end`, after writing the two files, before the commit |
+| `## End` | in `session-end`, after writing the two files, before `ritual.py close` |
 | `## Full end` | in `session-end --full`, at the same point — **instead of** `## End`, not in addition |
 
 If the file does not exist, nothing happens and nothing is mentioned. A missing section is
-skipped silently. `session-checkpoint` never runs the extension.
+skipped silently. `session-checkpoint` and `session-end --partial` never run the extension.
 
 It is for **extra** steps, not for reconfiguring the base: the file names, the order of the
 steps, the limits and the section headers do not change through the extension, and it asks

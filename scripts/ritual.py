@@ -179,6 +179,7 @@ def set_frontmatter(lines, key, value):
 
 def key(line):
     """The item without its trailing `(…)` notes, so a line that only gained a `back` still matches."""
+    # shortcut: two lines with the same text before " (" share a key; make it fuzzier if that bites.
     return norm(line).split(" (", 1)[0].strip()
 
 
