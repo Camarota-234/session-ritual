@@ -177,16 +177,21 @@ def set_frontmatter(lines, key, value):
     return lines
 
 
+def key(line):
+    """The item without its trailing `(…)` notes, so a line that only gained a `back` still matches."""
+    return norm(line).split(" (", 1)[0].strip()
+
+
 def archived_lines(old_text, secs):
     """Blocked/Backlog lines of the committed STATE that appear nowhere in the new one."""
     if old_text is None:
         return []
     _, old = split_sections(old_text.splitlines())
-    present = {norm(l) for _, body in secs for l in items(body)}
+    present = {key(l) for _, body in secs for l in items(body)}
     gone = []
     for name, body in migrate(old):
         if name in ARCHIVED:
-            gone += [f"- {name}: {norm(l)}" for l in items(body) if norm(l) not in present]
+            gone += [f"- {name}: {norm(l)}" for l in items(body) if key(l) not in present]
     return gone
 
 
@@ -275,6 +280,8 @@ def close(args):
     secs = migrate(secs)
     day = args.mode in ("day", "full")
     moved, kept_due = expire(secs, today) if day else ([], [])
+    if day:
+        secs = [s for s in secs if any(l.strip() for l in s[1])]  # files.md: an empty section is left out
     lines = join_sections(pre, secs)
     if day:
         lines = set_frontmatter(lines, "last-session", today.isoformat())

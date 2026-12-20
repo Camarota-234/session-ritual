@@ -86,6 +86,14 @@ assert_match "$o" '^Commit: [0-9a-f]+' 'day: commit hash'
 assert_match "$o" '^Push: no remote$' 'day: no remote, no push'
 expect "$([ -z "$(git -C "$r" status --porcelain)" ]; echo $?)" 'day: tree clean after the close'
 
+# a line edited in place (gained a back) is not archived; an empty section is dropped
+r=$(make_repo edit); make_state "$r" "$base"; commit_all "$r" state
+sed -i 's|^- old idea (01/11: parked; back when the client asks)$|- old idea (01/11: parked; back 30/01)|' "$r/SESSION_STATE.md"
+assert_match "$(cat "$r/SESSION_STATE.md")" 'back 30/01' 'edit: fixture line changed'
+o=$(close "$r" day)
+assert_no_match "$o" '^Archived:' 'edit: a line that only changed its notes is not archived'
+assert_no_match "$(cat "$r/SESSION_STATE.md")" '^## WIP$' 'day: empty section left out'
+
 # full close updates last-full-end
 r=$(make_repo full); make_state "$r" "$base"; commit_all "$r" state
 close "$r" full > /dev/null

@@ -77,7 +77,8 @@ python ../../scripts/ritual.py close --repo <repo> --mode day|full|partial -m "<
 
 (`python3` where `python` is missing; 3.9+.) On a day end `git add` the session's code first:
 the script commits it with the session files, then `pull --rebase --autostash` and push. Partial
-commits only the two files. A `Session files:` folder: the script commits its repo, not the project.
+commits only the two files. A `Session files:` folder: the script commits its repo, not the project. The commit
+message is the whole `-m`, trailers included (a `Co-Authored-By` the harness asks for).
 
 - **Exit 2, over a hard limit:** nothing was written. Cut what the message names (prune, merge
   two lines, move a stale `## Now` item to Backlog with `back`) and run it again.
