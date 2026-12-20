@@ -20,8 +20,8 @@ If the file does not exist, nothing happens and nothing is mentioned. A missing 
 skipped silently. `session-checkpoint` never runs the extension.
 
 It is for **extra** steps, not for reconfiguring the base: the file names, the order of the
-steps, the quotas, the section headers and the confirmation before writing do not change
-through the extension.
+steps, the limits and the section headers do not change through the extension, and it asks
+nothing during the close: a doubt becomes a line in `## Questions`.
 
 ## What the extension must not do
 

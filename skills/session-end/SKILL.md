@@ -1,103 +1,103 @@
 ---
 name: session-end
-description: "End of the day, or of the week with --full: rewrites SESSION_STATE.md within its quotas, absorbs today's checkpoints into the SESSION_LOG.md entry, runs the personal extension, commits and pushes. Use when the user ends the session (\"we're done for today\", \"close the session\", \"/session-end\") or the week (\"close the week\", \"--full\"). Not for finishing one task (session-checkpoint) or a function."
+description: "Closes the session: edits SESSION_STATE.md line by line, writes today's SESSION_LOG.md entry, and runs scripts/ritual.py to check limits, commit and push. Use when the user ends the day (\"we're done\", \"close the day\", \"/session-end\"), the week (\"close the week\", \"--full\"), or only this session while another one keeps going on the same repo (\"close just this one\", \"the other one closes the day\", \"--partial\"). Not for finishing one task (session-checkpoint)."
 ---
 
 # session-end
 
-Two sizes, and **the day is the default**. `--full` runs on request or by date, never by
-reflex. Formats, quotas and rules: `../../references/files.md`.
+Three sizes. **The day is the default**; `--full` runs on request or by date; `--partial` closes
+one of two sessions sharing the worktree. Formats and limits: `../../references/files.md`.
 
-## 1. Confirm before writing
+## 1. No confirmation
 
-This skill fires on natural language, and "let's wrap up" may be about a task. Before touching
-any file or running git, confirm in one line, saying which size and why:
+An unambiguous phrase ("finalizamos", "fecha o dia", "close the week", "fecha só essa") closes
+right away. Only an ambiguous one ("let's wrap up", with a task open) gets one question, and the
+question is just: `End of the task or of the day?`. A task → `session-checkpoint`.
 
-> `Closing the day — STATE rewritten, LOG entry, extension, push. OK?`
-> `Closing the week (last full end on DD/MM, N days ago) — all of the day plus pruning. OK?`
+- **Full** when the user asked or the STATE's `last-full-end` is missing or older than 7 days.
+- **Partial** only when the user said another session closes the day.
 
-**Full** when the user asked ("close the week", `--full`) or when the STATE's `last-full-end` is
-missing or older than 7 days. Decide and say which trigger fired; do not ask "day or week?".
-If the user only meant a task, point to `session-checkpoint` and stop.
+Nothing else is asked: a doubt that needs the user becomes a line in `## Questions`.
 
 ## 2. Synthesize
 
-Before writing, assemble: what was done, decisions (choices and trade-offs not obvious from the
-code), what is left, what comes next. Today's `### checkpoint` sub-blocks enter this synthesis.
+What was done, decisions (not obvious from the code), what is left, what comes next. Today's
+`### checkpoint` and `### parallel` sub-blocks enter this synthesis (day and full only).
 
-**Separate what was verified from what was only written.** Committed code, a green test and a
-feature exercised in production are not the same thing. Each done item carries its evidence
-(test run, query checked, screen opened, execution id) or its absence, said in full: *delivered,
-not exercised*.
+**Verified apart from written:** each done item carries its evidence (test run, query, screen,
+execution id, commit) or, said in full, *not exercised*. Never run the test suite here.
 
-## 3. Rewrite SESSION_STATE.md
+## 3. Edit SESSION_STATE.md, line by line
 
-A photo of now, not a diary: if something is no longer true, it is gone. **A 1.x STATE** (no
-`## In progress`; the start script flags it) is migrated first, with the table in
-`../../references/adoption.md`, in the same commit; say so in the step 1 line. In this order:
+Use Edit, never a whole-file Write, and **reread the file right before each edit**: another
+session may have written it a minute ago. Touch only the lines that change.
 
-- `## In progress`: keep only the blocks still in flight. For each block not touched today,
-  ask in one batched question whether it stays. Blocks of tasks finished today are deleted.
-- `## Current state`: what works, each with the pointer to its evidence. 12 bullets of up to
-  2 lines; a longer bullet becomes a pointer to the LOG.
-- `## To exercise`: each `**Done, not exercised:**` item of today's entry becomes a line with
-  its **proof**. A line whose proof happened today leaves, and its evidence goes to `## Current
-  state` as a pointer. 6 items; an empty section is left out.
-- Pending items, in the four sections, using the moves from `files.md`: a closed item
-  disappears; "leave it for later" goes to `## Deferred` **with a reason**; an unblocked item
-  returns to `## Now` where the user says; a new item is born in `## Now` or `## Deferred`.
-  Every line ends with `(measured DD/MM)` or `(assumed)`. `## Now` is ordered and has up to 7.
-- Frontmatter: `last-session` = today; on `--full`, also `last-full-end`.
-- **Check the limits** (`files.md`): `## Now` 7 and 120 lines in all are hard, cut now; the
-  section targets are not: over one, say so in one line and move on.
+**Partial:** only the new items this session created (a `## Now` line at the end, a Backlog line
+with `back`, a Question). Nothing is deleted or reordered: the day end does that.
 
-On a feature branch, only this repo's `## In progress` block and the LOG are written
-(`../../references/branches.md`; not when the files live elsewhere). With sibling repos, rewrite the STATE of each repo the
-session touched (`../../references/multi-repo.md`).
+**Day and full:**
 
-## 4. Prune (`--full` only)
+- `## WIP`: delete the blocks of tasks finished today; keep the rest without asking. On
+  `--full`, also blocks with no commit on their branch for 7 days.
+- `## Current state`: add what now works, with its pointer; delete what is no longer true.
+- `## To exercise`: each `**Not exercised:**` item becomes a line with its **proof**; a line whose
+  proof happened today leaves.
+- Pending: a closed item disappears; "leave it for later" goes to `## Backlog` with a reason and a
+  `back`; a new item is born in `## Now` or `## Backlog`.
+- **Prune without asking:** Backlog or Blocked lines that are obsolete, duplicated, or overdue
+  with no request behind them leave. Each one goes to the report as `Backlog −N` with its reason.
+  The script archives them.
+- `## Questions` answered in this session: delete the line.
 
-One batched question per group, "delete these N?", and the deleted lines go to the day's entry
-under `**Pruned:**`:
+The frontmatter and the 2.x names are the script's. A 1.x STATE: migrate it first
+(`../../references/adoption.md`). Feature branch: only its `## WIP` block and the LOG
+(`branches.md`). Sibling repos: each one touched, script included (`multi-repo.md`).
 
-1. `## Deferred` items older than 4 weeks with no return condition.
-2. `## Debt`, all of it: what the user keeps, stays.
-3. `## Blocked` items older than 4 weeks: still waiting?
-4. `## In progress` blocks whose branch has no commit for 7 days.
+## 4. The LOG entry
 
-Age counts only here; the daily briefing never nags by date.
+**Partial:** append `### parallel HH:MM — <theme>` to today's entry (create
+`## YYYY-MM-DD — <provisional title>` if absent) with `**Done:**` and `**Pending:**`.
 
-## 5. The LOG entry
+**Day and full:** at the top of `SESSION_LOG.md`, today's entry `## YYYY-MM-DD — <short title>`
+with `**Summary:**` (required, one sentence: it is what the next start reads), `**Done:**`,
+`**Not exercised:**`, `**Decisions:**`, `**Pending:**`, `**Backlog −N:**`. If today's entry
+exists, rewrite it **absorbing** its `### checkpoint` and `### parallel` sub-blocks. Never edit
+other days' entries.
 
-At the top of `SESSION_LOG.md`, today's entry: `## YYYY-MM-DD — <short title>`, with
-`**Summary:**` (required, one sentence: it is what the next start reads), `**Done:**`,
-`**Done, not exercised:**`, `**Decisions:**`, `**Pending:**`, and `**Pruned:**` on `--full`.
-If today's entry exists (checkpoints, an earlier part), rewrite it **absorbing** the
-`### checkpoint` sub-blocks. Never edit other days' entries.
+## 5. Extension (day and full)
 
-**Month changed since the previous entry?** Do the monthly rotation (`files.md`): the previous
-month's entries move to `docs/sessions/YYYY-MM.md`, in this same commit.
-
-## 6. Extension
-
-If `~/.claude/ritual-extend.md` exists: run `## End` on a day's end, `## Full end` on `--full`
+If `~/.claude/ritual-extend.md` exists: run `## End` on a day, `## Full end` on `--full`
 (`../../references/extension.md`). Missing file or section: nothing happens, nothing is said.
 
-## 7. Commit and push
-
-`git add` the session's files (code + the two docs, `docs/sessions/` on rotation), commit
-**first**, then `git pull --rebase --autostash` (a conflict is resolved, never force-pushed):
+## 6. Script
 
 ```
-<type>: <one-line summary of what was done>
-
-<bullets of the main items, if more than one>
+python ../../scripts/ritual.py close --repo <repo> --mode day|full|partial -m "<type>: <one-line summary>"
 ```
 
-Push to the current branch. Confirm in one line that it went up. If the push fails, say the
-error; do not claim the session is closed.
+(`python3` where `python` is missing; 3.9+.) On a day end `git add` the session's code first:
+the script commits it with the session files, then `pull --rebase --autostash` and push. Partial
+commits only the two files. A `Session files:` folder: the script commits its repo, not the project.
 
-**`Session files:` declared** (`files.md`): all of this happens in that folder; commit and push
-**its** repo (`git -C`; nothing to commit is fine). Leave the project repo alone.
+- **Exit 2, over a hard limit:** nothing was written. Cut what the message names (prune, merge
+  two lines, move a stale `## Now` item to Backlog with `back`) and run it again.
+- **Push failed:** say the error; do not claim the session is closed.
 
-Not part of the ritual: the test suite (the repo's own rules decide), the code graph, deploys.
+## 7. Report
+
+One message. Day:
+
+```
+### 🌙 Day closed · `<hash>` · push ok
+**Done** (one per line, with its proof)
+**Not exercised:** ...
+**Decision:** ... → <where it was recorded>
+**Backlog −N** (item: reason, one per line)
+**Next:** item 1 of `## Now`
+```
+
+Week: title `### 🗓️ Week closed`, plus the script's `STATE:` line. Partial:
+`### 💡 Parallel closed · `<hash>` · no push`, with `**LOG:**` and what entered the STATE
+(`**Backlog +1:** ... (back DD/MM)`). Script lines (`Backlog → Now`, `Archived`, `Rotated`,
+`Migrated`) go in as they came; the extension may add its own (a second repo's hash, a pending
+review). Labels in the language of the conversation; omit empty lines.

@@ -1,5 +1,31 @@
 # Changelog
 
+## 3.0.0 — 2026-12-20
+
+Breaking: section names and the close changed. Measured on 63 closes: every one asked a question
+before pushing, and the time went into rewriting the STATE whole. Design:
+`docs/superpowers/specs/2026-12-20-session-ritual-3.0-design.md`.
+
+- **No confirmation.** An unambiguous phrase closes at once; a doubt the close cannot settle
+  becomes a line in the new `## Questions` section, shown by the next start.
+- **Edit, not rewrite.** The skills edit the STATE line by line, rereading it before each edit
+  (two sessions may share a worktree).
+- **`scripts/ritual.py close`** (Python 3.9+ now required): frontmatter dates, hard limits,
+  Backlog expiry, archive of what left Blocked/Backlog in `docs/sessions/archive.md`, monthly
+  rotation, commit, pull and push. Over a limit it writes nothing and exits 2. On a feature branch
+  it only commits. Tests: `tests/ritual.tests.sh`.
+- **Hard limits:** `## Now` 7, `## Blocked` 6, `## Backlog` 10, file 120 lines.
+- **Names:** `## In progress` → `## WIP`, `## Deferred` → `## Backlog`, `## Debt` folded into
+  Backlog. Every Backlog line carries `back DD/MM` or `back when <condition>`; a passed date
+  brings it back to the end of `## Now`. LOG bullet `**Done, not exercised:**` → `**Not
+  exercised:**`, `**Pruned:**` → `**Backlog −N:**`. The first close migrates the names.
+- **`session-end --partial`:** closes one of two sessions on the same worktree with a
+  `### parallel HH:MM — <theme>` LOG sub-block and a commit of the two files, no push; the day
+  end absorbs it.
+- **Pruning without asking:** obsolete or overdue Backlog/Blocked lines leave at any day end,
+  listed as `Backlog −N` with the reason. `--full` keeps only the WIP blocks with recent commits.
+- A 1.x STATE is migrated by the start without asking.
+
 ## 2.0.3 — 2026-12-01
 
 - **Detached worktree:** a worktree on a detached HEAD (Orca, agent isolation) now gets the

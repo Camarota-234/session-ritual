@@ -8,20 +8,12 @@ last-full-end: 2026-10-21
 **Scope:** the public `session-ritual` plugin (three skills, references, scripts, hook, manifests).
 The author's personal extension lives in `Camarota-234/claude-config` (`ritual-extend.md`) and is not part of this repo.
 
-## In progress
+## WIP
 
-### 3.0 — fechamento sem confirmação, script e paralelas — branch `v3.0` (since 20/12)
-- Spec: `docs/superpowers/specs/2026-12-20-session-ritual-3.0-design.md` (aprovada 20/12, inclui o formato das mensagens).
-- Feito e verde: `scripts/ritual.py close` + `tests/ritual.tests.sh` (48/48); `session-start.ps1`/`.sh` aceitam `## WIP` e `## In progress`, linha de branch diz `## WIP` (testes sh e ps1 verdes).
-- Falta, nesta ordem: `references/files.md` (template WIP/Backlog/Questions, sem Debt, tetos rígidos, linha `back DD/MM`/`back when`, `### parallel HH:MM — <tema>`); as três skills (sem confirmação, `--partial`, dúvidas em `## Questions`, Edit cirúrgico relendo antes, chamar `ritual.py`); `branches.md`, `adoption.md` (linha 2.x → 3.0), `extension.md` (tira "confirmation before writing"), README (Python 3), `format-contract.tests.sh`; manifests 3.0.0 + CHANGELOG breaking.
-- Fora do plugin, depois: `ritual-extend.md` no claude-config (review vira aviso `Review pendente:`), global-CLAUDE.md (`## In progress` → `## WIP`), limpeza dos STATEs com relatório `Backlog −N`.
-- Testar headless com `claude -p ... --plugin-dir C:\dev\pessoal\session-ritual` antes de publicar.
-- Próximo passo: reescrever `references/files.md`. **Não dar push na main sem o João** (é a publicação do marketplace).
-
-### 2.0 rollout — exercise it, on `main` (since 21/10)
-- Spec: `docs/superpowers/specs/2026-10-21-session-ritual-2.0-design.md`; plan: `docs/superpowers/plans/2026-10-21-session-ritual-2.0.md`, tasks 1–12 done (this file migrated by hand; `claude-config` pushed 22/10).
-- Live on this PC since 22/10: `v2.0` fast-forwarded into `main` and pushed, marketplaces updated, plugin 2.0.0 installed (needs a restart to load), `sync-global.ps1` run. Not tagged: `skill-creator` first.
-- Next step: in a fresh session in this repo run `/session-ritual:session-start` (no 1.x warning expected), `/session-ritual:session-checkpoint` on a dummy task, open a fresh session with that focus, then `/session-ritual:session-end --full`; log every mismatch with the spec as the first 2.0 bugs.
+### 3.0 — publicar e exercitar — branch `v3.0` (since 20/12)
+- Spec: `docs/superpowers/specs/2026-12-20-session-ritual-3.0-design.md`. Construída em 20/12: `ritual.py` + skills + references + testes (quatro suítes verdes, `claude plugin validate .` ok), versão 3.0.0.
+- Falta: teste headless com `--plugin-dir`, merge em `main` e push (é a publicação: só com o ok do João), `marketplace update` + reinstalar nas duas máquinas, global-CLAUDE.md do claude-config com `## WIP`.
+- Próximo passo: depois do ok, `git checkout main && git merge --ff-only v3.0 && git push`.
 
 ## Current state
 - **2.0.2 instalado no pc (28/10, `ff42b43`):** 120 linhas e `## Now` 7 como limites rígidos; o resto vira alvo; commit antes do pull. Por quê: `C:\vault\referencia\contexto-do-inicio-de-sessao.md`.
@@ -44,15 +36,8 @@ The author's personal extension lives in `Camarota-234/claude-config` (`ritual-e
 ## Now
 1. Restart, then exercise the three commands here, per the block above. [1h] (measured 22/10)
 2. Update the notebook (marketplace, plugin, `sync-global.ps1`) and migrate its repos' STATEs. [1h] (measured 22/10)
-3. `skill-creator` evals and `/skill-doctor` before tagging 2.0.0. [2h] (measured 08/09: never run)
-4. Run `session-start` once without `ritual-extend.md`, to prove nothing from the vault leaks into the base. (measured 08/09: never run)
-5. `/code-review` on the 22/10 diff (`56805e6..03fb840`), not run. [30min] (measured 22/10)
+3. Run `session-start` once without `ritual-extend.md`, to prove nothing from the vault leaks into the base. (measured 08/09: never run)
+4. `/code-review` on the 22/10 diff (`56805e6..03fb840`), not run. [30min] (measured 22/10)
 
-## Blocked
-- (none)
-
-## Deferred
-- (none)
-
-## Debt
-- (none)
+## Backlog
+- `skill-creator` evals e `/skill-doctor` antes de taguear (22/10: nunca rodou; back when for taguear uma versão)

@@ -14,19 +14,21 @@ every branch writes the STATE whole.
   Only `session-end` on the main branch rewrites it whole.
 - **On a feature branch or worktree** (detached included), `session-checkpoint` and `session-end` write:
   - the LOG (the day's entry, as usual);
-  - their **own block** in `## In progress` (title ending with the branch name);
-  - nothing in `## Current state`, `## To exercise`, `## Now`, `## Blocked`, `## Deferred`, `## Debt`.
+  - their **own block** in `## WIP` (title ending with the branch name);
+  - nothing in `## Questions`, `## Current state`, `## To exercise`, `## Now`, `## Blocked`, `## Backlog`.
+  - `ritual.py close` sees the branch and only commits (and pushes, on a day end): no expiry,
+    no frontmatter, no archive.
 - The start script prints, on a feature branch, the line
-  `- Feature branch: STATE is owned by <main>; this branch writes only its ## In progress block and the LOG.`
+  `- Feature branch: STATE is owned by <main>; this branch writes only its ## WIP block and the LOG.`
   The briefing repeats it in one line and the session follows it.
 
 ## On merge
 
 - `SESSION_STATE.md`: conflicts in `## Current state`, `## To exercise` and the pending sections resolve **in favor
-  of the main branch**. The branch's `## In progress` block comes in (or is deleted, if the merge
+  of the main branch**. The branch's `## WIP` block comes in (or is deleted, if the merge
   finished the task).
 - `SESSION_LOG.md`: entries are appended at the top; a conflict is both sides kept, newest first.
-- After the merge, the next `session-end` on main rewrites the STATE with what the branch
+- After the merge, the next `session-end` on main updates the STATE with what the branch
   delivered: that is where "delivered, not exercised" items from the branch enter `## To exercise`.
 
 ## Why

@@ -10,6 +10,7 @@ The skill edits SESSION_STATE.md and SESSION_LOG.md; this script does what needs
   to docs/sessions/archive.md, previous months of the LOG rotated to docs/sessions/YYYY-MM.md;
 - commits. day/full: the staged work plus the session files, then pull --rebase --autostash and
   push. partial/checkpoint: only the session files, no push.
+On a feature branch (files in the repo) only the commit and push run: the STATE belongs to main.
 Over a hard limit nothing is written and the exit code is 2. Output: one line per fact.
 """
 import argparse
@@ -226,6 +227,19 @@ def rotate(log, folder, today):
     return written
 
 
+def feature_branch(top):
+    """True on a branch other than main, or a detached worktree (references/branches.md)."""
+    branch = git(top, "symbolic-ref", "-q", "--short", "HEAD").stdout.strip()
+    if not branch:
+        dirs = [git(top, "rev-parse", "--path-format=absolute", f"--git-{k}dir").stdout.strip()
+                for k in ("", "common-")]
+        return dirs[0] != dirs[1]
+    head = git(top, "symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD").stdout.strip()
+    main = head.removeprefix("origin/") if head else next(
+        (b for b in ("main", "master") if git(top, "show-ref", "--verify", "-q", f"refs/heads/{b}").returncode == 0), "")
+    return bool(main) and branch != main
+
+
 def counts(secs, total):
     parts = []
     for name in CAPS:
@@ -252,6 +266,11 @@ def close(args):
     old_text = old.stdout if old.returncode == 0 else None
 
     pre, secs = split_sections(state.read_text(encoding="utf-8").splitlines())
+    if sdir.resolve() == repo and feature_branch(top):
+        # The STATE belongs to main: the branch only commits its WIP block and the LOG.
+        day = args.mode in ("day", "full")
+        return commit_and_push(top, [state, log], args, ["Feature branch: STATE sections left to main"],
+                               only=not day, day=day)
     renamed = [n for n, _ in secs if n in RENAMES or n == "Debt"]
     secs = migrate(secs)
     day = args.mode in ("day", "full")
@@ -289,10 +308,12 @@ def close(args):
         if rotated:
             out.append("Rotated: " + ", ".join(p.name for p in rotated))
     out.append("STATE: " + counts(secs, len(lines)))
+    return commit_and_push(top, paths, args, out, only=not day or sdir.resolve() != repo, day=day)
 
+
+def commit_and_push(top, paths, args, out, only, day):
     existing = [str(p) for p in paths if p.exists()]
     git(top, "add", "--", *existing, check=True)
-    only = not day or sdir.resolve() != repo
     commit_args = ["commit", "-q", "-m", args.message] + (["--only", "--", *existing] if only else [])
     c = git(top, *commit_args)
     if c.returncode != 0:

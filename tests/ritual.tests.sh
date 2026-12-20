@@ -142,6 +142,16 @@ assert_match "$o" '^Push: ok$' 'day: push ok'
 assert_match "$(git -C "$r" show --name-only --format= HEAD)" 'app\.txt' 'day: commits the staged work too'
 expect "$([ "$(git -C "$r" rev-parse HEAD)" = "$(git -C "$remote" rev-parse main)" ]; echo $?)" 'day: remote up to date'
 
+# feature branch: STATE sections untouched (main owns them), commit only
+r=$(make_repo feat); make_state "$r" "$base"; commit_all "$r" state
+git -C "$r" checkout -q -b feat/x
+before=$(sed -n '/^## Now/,$p' "$r/SESSION_STATE.md")
+o=$(close "$r" day)
+assert_match "$o" '^Feature branch: ' 'feature branch: says the STATE is left to main'
+expect "$([ "$(sed -n '/^## Now/,$p' "$r/SESSION_STATE.md")" = "$before" ]; echo $?)" 'feature branch: no expiry, Backlog unchanged'
+assert_match "$(cat "$r/SESSION_STATE.md")" '^last-session: 2026-12-19$' 'feature branch: frontmatter untouched'
+expect "$([ ! -e "$r/docs/sessions/archive.md" ]; echo $?)" 'feature branch: nothing archived'
+
 # session files declared outside the repo: commit there, leave the project alone
 notes=$(make_repo notes); mkdir -p "$notes/proj"; make_state "$notes/proj" "$base"; commit_all "$notes" state
 p=$(make_repo project); printf '**Session files:** `%s`\n' "$(winpath "$notes/proj")" > "$p/CLAUDE.local.md"
