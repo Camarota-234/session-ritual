@@ -13,7 +13,8 @@ The author's personal extension lives in `Camarota-234/claude-config` (`ritual-e
 ### 3.0 — publicada, exercitar (since 20/12)
 - Publicada em 22/12 (3.0.1, que mantém o `## WIP` vazio), plugin instalado no pc e `sync-global.ps1` rodado; `claude-config` em `6b1b76c`.
 - Provado só em headless, num repo descartável. Falta: um fim real aqui; notebook (Python 3, `marketplace update`, `plugin update`, `sync-global.ps1`) antes da próxima sessão dele.
-- Próximo passo: sessão nova, `/session-ritual:session-end` num repo 2.x e conferir migração, poda do Backlog e o `Co-Authored-By` no commit do script.
+- 3.0.2 (review de código e segurança, `267bf90`) commitada em `fix/3.0.2`, **não publicada**: com o ok, `git checkout main && git merge --ff-only fix/3.0.2 && git push` + marketplace e plugin update.
+- Próximo passo: depois de publicar, sessão nova, `/session-ritual:session-end` num repo 2.x e conferir migração, poda do Backlog e o `Co-Authored-By` no commit do script.
 
 ### 2.0.3 — detached worktree, on `main` (since 01/12)
 - Done: `session-start.ps1`/`.sh` print the `Feature branch:` line in a detached-HEAD worktree too (Orca, agent isolation); a detached main checkout still does not. Tests green in both shells (`73ef753`), installed on the pc.
