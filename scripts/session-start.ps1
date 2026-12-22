@@ -86,7 +86,7 @@ function Report([string]$root, [bool]$pull) {
     Write-Output "- Path: ``$root``"
     $info = Get-StateInfo $root
     if ($info.Missing) {
-        Write-Output "- **Session files folder not found:** ``$($info.Raw)`` (declared in $($info.Source)) — using the repo root."
+        Write-Output "- **Session files folder not found:** ``$($info.Raw)`` (declared in $($info.Source)) — the close will refuse; write nothing in the repo."
     } elseif ($info.Source) {
         Write-Output "- Session files: ``$($info.Dir)`` (declared in $($info.Source))"
     }

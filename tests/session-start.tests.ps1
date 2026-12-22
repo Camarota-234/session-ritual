@@ -202,7 +202,7 @@ try {
     Expect (($o -match 'declared in CLAUDE\.local\.md\)') -and ($o -match '1\.x format')) 'session files declared: CLAUDE.local.md wins over CLAUDE.md'
     $r = New-Repo 'declared-missing'; Set-Decl $r 'CLAUDE.local.md' (Join-Path $base 'nope-folder')
     $o = Run $r
-    Expect ($o -match '\*\*Session files folder not found:\*\* `[^`]+nope-folder` \(declared in CLAUDE\.local\.md\) — using the repo root\.') 'session files declared: missing folder is reported'
+    Expect ($o -match '\*\*Session files folder not found:\*\* `[^`]+nope-folder` \(declared in CLAUDE\.local\.md\) — the close will refuse; write nothing in the repo\.') 'session files declared: missing folder is reported'
     Expect ($o -notmatch '1\.x format') 'session files declared: missing folder falls back to the repo root (no STATE there)'
 
     # missing repo path

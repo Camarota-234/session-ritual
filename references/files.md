@@ -15,8 +15,8 @@ of its `CLAUDE.local.md` (untracked) or `CLAUDE.md`, `CLAUDE.local.md` first:
 ```
 
 - The start script reads the STATE there and prints `- Session files: <folder> (declared in
-  <file>)`; the hook fires for such repos too. A folder that does not exist is reported, and the
-  repo root is used.
+  <file>)`; the hook fires for such repos too. A folder that does not exist is reported: the close
+  refuses, and nothing is written in the repo instead.
 - The skills read and write the two files in that folder and **never create them in the repo**.
   The monthly rotation and the archive happen there too.
 - **Git:** `ritual.py close` commits the two files in the repo that contains that folder, and

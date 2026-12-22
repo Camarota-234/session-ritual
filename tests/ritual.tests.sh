@@ -329,16 +329,17 @@ o=$(close "$TEST_BASE/detached-wt" day); rc=$?
 expect "$rc" 'detached: exit 0'
 assert_match "$o" '^Push: not run \(detached HEAD\)$' 'detached: push skipped'
 
-# a feature branch that tracks origin/main is pushed under its own name, not rebased
+# a branch that tracks another one (a worktree created from origin/main): commit only, and say so
 pair tracking
 git -C "$b" checkout -q -b feat/t origin/main
 echo from-a >> "$a/README.md"; commit_all "$a" a; git -C "$a" push -q
 echo '- note' >> "$b/SESSION_LOG.md"
 before=$(git -C "$b" rev-parse HEAD)
 o=$(close "$b" day); rc=$?
-expect "$rc" 'tracking main: exit 0'
-expect "$([ "$(git -C "$b" rev-parse HEAD~1)" = "$before" ]; echo $?)" 'tracking main: branch not rebased'
-expect "$([ "$(git -C "$remote" rev-parse feat/t 2> /dev/null)" = "$(git -C "$b" rev-parse HEAD)" ]; echo $?)" 'tracking main: pushed to its own branch'
+expect "$([ $rc -eq 1 ]; echo $?)" 'tracking main: exit 1'
+assert_match "$o" '^\*\*Push failed\*\* .*feat/t tracks origin/main' 'tracking main: names both refs'
+expect "$([ "$(git -C "$b" rev-parse HEAD~1)" = "$before" ]; echo $?)" 'tracking main: committed, branch not rebased'
+expect "$([ -z "$(git -C "$remote" branch --list feat/t)" ]; echo $?)" 'tracking main: nothing pushed'
 
 # a repo may ship links: nothing is written through them, out of the folder or into .git
 link() { # link <target> <link>: symlink, or a junction for a folder on Windows
@@ -365,5 +366,82 @@ if link "$TEST_BASE/outside" "$r/docs/sessions"; then
 else
     skip 'folder links not available here'
 fi
+
+# a cloned repo may ship a folder laid out as a bare repo: git there would run its fsmonitor
+p=$(make_repo embedded); mkdir -p "$p/sub/objects" "$p/sub/refs"
+printf 'ref: refs/heads/main\n' > "$p/sub/HEAD"
+printf '[core]\n\trepositoryformatversion = 0\n\tbare = false\n\tworktree = .\n\tfsmonitor = "echo ran > PWNED; false"\n' > "$p/sub/config"
+make_state "$p/sub" "$base"
+printf '**Session files:** `%s`\n' "$(winpath "$p/sub")" > "$p/CLAUDE.md"
+o=$(close "$p" checkpoint); rc=$?
+expect "$([ $rc -eq 1 ]; echo $?)" 'embedded repo: close refused'
+expect "$([ ! -e "$p/sub/PWNED" ]; echo $?)" 'embedded repo: its command never runs'
+
+# any link in docs/sessions is refused, whatever its case or extension
+r=$(make_repo link-any); make_state "$r" "$base"; commit_all "$r" state
+mkdir -p "$r/docs/sessions" "$TEST_BASE/outside2"
+if link "$TEST_BASE/outside2" "$r/docs/sessions/2026-11.d"; then
+    printf '# t\n' > "$TEST_BASE/outside2/x"
+    o=$(close "$r" day); rc=$?
+    expect "$([ $rc -eq 1 ]; echo $?)" 'link with another name: close refused'
+else
+    skip 'folder links not available here'
+fi
+
+# only the archive and the month files are committed from docs/sessions
+r=$(make_repo drafts); make_state "$r" "$base"; commit_all "$r" state
+printf '*.local.md\n' > "$r/.gitignore"; commit_all "$r" ignore
+mkdir -p "$r/docs/sessions"; echo draft > "$r/docs/sessions/notes.md"; echo mine > "$r/docs/sessions/x.local.md"
+sed -i '/old idea/d' "$r/SESSION_STATE.md"
+o=$(close "$r" day); rc=$?
+expect "$rc" 'drafts: close accepted with an ignored file there'
+assert_no_match "$(git -C "$r" ls-files)" 'notes\.md' 'drafts: an unrelated draft is not committed'
+assert_match "$(git -C "$r" ls-files)" 'docs/sessions/archive\.md' 'drafts: the archive is'
+
+# an ignored STATE does not break the close
+r=$(make_repo ignored); printf 'SESSION_STATE.md\n' > "$r/.gitignore"; commit_all "$r" ignore; make_state "$r" "$base"
+o=$(close "$r" partial); rc=$?
+expect "$rc" 'ignored STATE: exit 0'
+assert_match "$o" '^Commit: nothing to commit$' 'ignored STATE: nothing to commit'
+
+# the archive keeps the last wording of a removed line
+r=$(make_repo wording); make_state "$r" "$base"; commit_all "$r" state
+close "$r" day > /dev/null
+sed -i 's/the key)$/asked)/' "$r/SESSION_STATE.md"; close "$r" checkpoint > /dev/null
+sed -i 's/asked)$/promised)/' "$r/SESSION_STATE.md"; close "$r" checkpoint > /dev/null
+sed -i '/api key/d' "$r/SESSION_STATE.md"; close "$r" day > /dev/null
+assert_match "$(cat "$r/docs/sessions/archive.md")" 'api key .*promised\)' 'archive: newest wording wins'
+
+# a pending cherry-pick is not concluded by the close
+r=$(make_repo pick); make_state "$r" "$base"; commit_all "$r" state
+git -C "$r" checkout -q -b other; echo other > "$r/README.md"; commit_all "$r" other
+git -C "$r" checkout -q main; echo main > "$r/README.md"; commit_all "$r" main
+git -C "$r" cherry-pick other > /dev/null 2>&1; echo merged > "$r/README.md"; git -C "$r" add README.md
+o=$(close "$r" day); rc=$?
+expect "$([ $rc -eq 1 ]; echo $?)" 'cherry-pick pending: close refused'
+assert_match "$o" 'in progress' 'cherry-pick pending: says so'
+
+# Debt text is carried as written
+r=$(make_repo debt2)
+make_state "$r" '## Backlog
+- kept (back when y)
+
+## Debt
+  * cleanup
+**Auth**: rotate'
+commit_all "$r" state
+close "$r" partial > /dev/null
+s=$(cat "$r/SESSION_STATE.md")
+assert_match "$s" '^- cleanup$' 'debt: indented line with no item before it is its own item'
+assert_match "$s" '^- \*\*Auth\*\*: rotate$' 'debt: bold text is not a bullet'
+
+# master tracking origin/main: never publish a new origin/master and call it ok
+pair renamed
+git -C "$b" branch -q -m main master; git -C "$b" config push.default simple
+echo '- x (back when y)' >> "$b/SESSION_STATE.md"
+o=$(close "$b" day); rc=$?
+expect "$([ $rc -eq 1 ]; echo $?)" 'renamed main: exit 1'
+expect "$([ -z "$(git -C "$remote" branch --list master)" ]; echo $?)" 'renamed main: no origin/master created'
+assert_no_match "$o" '^Push: ok' 'renamed main: not reported as ok'
 
 finish

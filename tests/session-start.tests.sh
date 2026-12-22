@@ -170,7 +170,7 @@ r=$(make_repo declared-both); set_decl "$r" CLAUDE.md "$sf"; set_decl "$r" CLAUD
 assert_match "$o" 'declared in CLAUDE\.local\.md\)' 'session files declared: CLAUDE.local.md wins over CLAUDE.md'
 assert_match "$o" '1\.x format' 'session files declared: CLAUDE.local.md wins (its 1.x STATE is the one read)'
 r=$(make_repo declared-missing); set_decl "$r" CLAUDE.local.md "$TEST_BASE/nope-folder"; o=$(run "$r")
-assert_match "$o" '\*\*Session files folder not found:\*\* `[^`]+nope-folder` \(declared in CLAUDE\.local\.md\) — using the repo root\.' 'session files declared: missing folder is reported'
+assert_match "$o" '\*\*Session files folder not found:\*\* `[^`]+nope-folder` \(declared in CLAUDE\.local\.md\) — the close will refuse; write nothing in the repo\.' 'session files declared: missing folder is reported'
 assert_no_match "$o" '1\.x format' 'session files declared: missing folder falls back to the repo root (no STATE there)'
 
 # missing repo path

@@ -14,6 +14,7 @@ The author's personal extension lives in `Camarota-234/claude-config` (`ritual-e
 - Publicada em 22/12 (3.0.1, que mantém o `## WIP` vazio), plugin instalado no pc e `sync-global.ps1` rodado; `claude-config` em `6b1b76c`.
 - Provado só em headless, num repo descartável. Falta: um fim real aqui; notebook (Python 3, `marketplace update`, `plugin update`, `sync-global.ps1`) antes da próxima sessão dele.
 - 3.0.2 (review de código e segurança) publicada em 22/12 e instalada no pc; a suíte do ritual passa contra o script do cache.
+- 3.0.3 (segurança: repo bare embutido e `.MD` symlink; `fix/3.0.3`) **não publicada**: com o ok, ff em `main`, push, marketplace e plugin update. Até lá, sem `session-end` em repo escrito por outra pessoa.
 - Próximo passo: sessão nova, `/session-ritual:session-end` num repo 2.x e conferir migração, poda do Backlog e o `Co-Authored-By` no commit do script.
 
 ### 2.0.3 — detached worktree, on `main` (since 01/12)

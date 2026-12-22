@@ -80,7 +80,7 @@ report() { # report <root> <pull 0|1>
     local decl sdir
     decl=$(declared_session_files "$root"); sdir=$(state_dir "$root")
     if [ -n "$decl" ] && [ "$sdir" = "$root" ]; then
-        echo "- **Session files folder not found:** \`${decl#*|}\` (declared in ${decl%%|*}) — using the repo root."
+        echo "- **Session files folder not found:** \`${decl#*|}\` (declared in ${decl%%|*}) — the close will refuse; write nothing in the repo."
     elif [ -n "$decl" ]; then
         echo "- Session files: \`$(display_path "$sdir")\` (declared in ${decl%%|*})"
     fi

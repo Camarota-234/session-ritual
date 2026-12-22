@@ -28,14 +28,15 @@ ARCHIVED = ("Blocked", "Backlog")
 BACK_RE = re.compile(r"\bback (?:(\d{1,2})/(\d{1,2})\b|when \S)")
 ITEM_RE = re.compile(r"^(?:- |\d+\. )")
 ENTRY_RE = re.compile(r"^## (\d{4})-(\d{2})-\d{2}\b")
+MONTH_RE = re.compile(r"^\d{4}-\d{2}\.md$")
 SESSION_FILES_RE = re.compile(r"^\*\*Session files:\*\*\s*`([^`]+)`")
 
 
-def git(cwd, *args, check=False):
-    r = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, encoding="utf-8")
-    if check and r.returncode != 0:
-        raise RuntimeError(f"git {' '.join(args)}: {(r.stderr or r.stdout).strip()}")
-    return r
+def git(cwd, *args):
+    # A cloned repo can ship a folder laid out as a bare repo, with a config that runs commands.
+    # shortcut: git older than 2.38 ignores this setting.
+    return subprocess.run(["git", "-c", "safe.bareRepository=explicit", "-C", str(cwd), *args],
+                          capture_output=True, text=True, encoding="utf-8")
 
 
 def read(path):
@@ -110,10 +111,10 @@ def migrate(secs):
         for line in debt[0][1]:
             if ITEM_RE.match(line):
                 moved.append(f"- {norm(line)}")
-            elif line[:1].isspace() and line.strip():
+            elif line[:1].isspace() and line.strip() and moved:
                 moved.append(line.rstrip())
             elif line.strip():  # `* ` bullets and loose prose become items too: nothing is dropped
-                moved.append(f"- {line.lstrip('*+ ').strip()}")
+                moved.append("- " + re.sub(r"^[*+] ", "", line.strip()))
         backlog = next((s for s in secs if s[0] == "Backlog"), None)
         if backlog is None:
             backlog = ["Backlog", []]
@@ -227,7 +228,8 @@ def committed_versions(top, rel):
     """The STATE as committed since the last day close (the last commit that touched
     `last-session`), so a line removed before a checkpoint is still seen."""
     base = git(top, "log", "-1", "--format=%H", "-G^last-session:", "--", rel).stdout.strip()
-    revs = [base, *git(top, "log", "--format=%H", f"{base}..HEAD", "--", rel).stdout.split()] if base else ["HEAD"]
+    after = git(top, "log", "--reverse", "--format=%H", f"{base}..HEAD", "--", rel).stdout.split()  # newest wins
+    revs = [base, *after] if base else ["HEAD"]
     shown = [git(top, "show", f"{rev}:{rel}") for rev in revs]
     return [r.stdout.lstrip("\ufeff") for r in shown if r.returncode == 0]
 
@@ -374,8 +376,8 @@ def close(args):
         if added:
             out.append(f"Archived: {added} → {arch.relative_to(sdir).as_posix()}")
         rotated = rotate(log, folder, today)
-        # every file there, not only what this run wrote: a failed commit may have left some behind
-        paths += sorted(folder.glob("*.md"))
+        # every month file, not only what this run wrote: a failed commit may have left some behind
+        paths += sorted({arch, *(p for p in folder.glob("*.md") if MONTH_RE.match(p.name))})
         if rotated:
             out.append("Rotated: " + ", ".join(p.name for p in rotated))
     out.append("STATE: " + counts(secs, len(lines)))
@@ -387,9 +389,9 @@ def unfinished(top):
     files = git(top, "diff", "--name-only", "--diff-filter=U").stdout.split()
     if files:
         return "unresolved conflicts (" + ", ".join(files) + ")"
-    for name in ("rebase-merge", "rebase-apply", "MERGE_HEAD"):
+    for name in ("rebase-merge", "rebase-apply", "MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD"):
         if Path(git(top, "rev-parse", "--path-format=absolute", "--git-path", name).stdout.strip()).exists():
-            return "a rebase or merge is in progress"
+            return "a rebase, merge, cherry-pick or revert is in progress"
     return None
 
 
@@ -398,25 +400,27 @@ def linked(sdir):
     through a link would land outside it, or inside .git."""
     root = sdir.resolve()
     folder = sdir / "docs" / "sessions"
-    for p in (sdir / "SESSION_STATE.md", sdir / "SESSION_LOG.md", folder / "archive.md", *folder.glob("*.md")):
+    # every entry, not a *.md glob: on macOS `2026-11.MD` is the file that opening 2026-11.md reaches
+    entries = folder.iterdir() if folder.is_dir() else ()
+    for p in (sdir / "SESSION_STATE.md", sdir / "SESSION_LOG.md", folder / "archive.md", *entries):
         if os.path.normcase(p.resolve()) != os.path.normcase(root / p.relative_to(sdir)):
             return p.relative_to(sdir).as_posix()
     return None
 
 
 def commit_and_push(top, paths, args, out, only, day):
-    existing = [str(p) for p in paths if p.exists()]
+    existing = [str(p) for p in paths if p.exists() and git(top, "check-ignore", "-q", "--", str(p)).returncode != 0]
 
     def failed(r):
         print("\n".join(out))
         print(f"**Commit failed:** {(r.stderr or r.stdout).strip()}")
         return 1
 
-    added = git(top, "add", "--", *existing)
+    added = git(top, "add", "--", *existing)  # with no path left it adds nothing
     if added.returncode != 0:
         return failed(added)
     scope = ["--", *existing] if only else []
-    if git(top, "diff", "--cached", "--quiet", *scope).returncode == 0:
+    if (only and not existing) or git(top, "diff", "--cached", "--quiet", *scope).returncode == 0:
         out.append("Commit: nothing to commit")
     else:
         c = git(top, "commit", "-q", "-m", args.message, *(["--only", *scope] if only else []))
@@ -440,8 +444,9 @@ def push(top):
     if git(top, "rev-parse", "--abbrev-ref", "@{upstream}").returncode != 0:
         p = git(top, "push", "-u", "origin", branch)
     elif git(top, "config", f"branch.{branch}.merge").stdout.strip() != f"refs/heads/{branch}":
-        # tracks another branch (a worktree created from origin/main): never rebase onto it
-        p = git(top, "push", "-q", "origin", branch)
+        # a worktree created from origin/main, or a local master for it: which one it is cannot be told
+        up = git(top, "rev-parse", "--abbrev-ref", "@{upstream}").stdout.strip()
+        return f"**Push failed** — {branch} tracks {up}: not rebased, not pushed. Push it yourself."
     else:
         r = git(top, "pull", "--rebase", "--autostash", "-q")
         if r.returncode != 0:

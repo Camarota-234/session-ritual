@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.0.3 — 2026-12-22
+
+- Security: the close no longer runs git on a folder laid out as a bare repo (a cloned repo could
+  declare one as `Session files:` and have its `fsmonitor` command run). Needs git 2.38+.
+- Security: any link in `docs/sessions` is refused, including `2026-11.MD` on macOS.
+- Only `archive.md` and the month files are committed from `docs/sessions`; ignored files are skipped.
+- A branch that tracks a differently named one is committed, not pushed, and the close says so.
+- A pending cherry-pick or revert refuses the close; the archive keeps the newest wording; `## Debt`
+  text such as `**bold**` is carried as written.
+- The start no longer says a missing `Session files:` folder falls back to the repo root.
+
 ## 3.0.2 — 2026-12-22
 
 Fixes from a code and security review of the 3.0 script.
