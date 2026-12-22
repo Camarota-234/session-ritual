@@ -7,7 +7,7 @@
 - **Not exercised:** um fim real com a 3.0; o `Co-Authored-By` no commit feito pelo script; o notebook.
 - **Decisions:** em `C:\vault\pessoal\session-ritual\decisoes\processo.md` (20/12).
 - **Review (22/12):** código e segurança no diff da 3.0; dez achados, um HIGH de segurança (escrita através de link) e dois menores corrigidos em `fix/3.0.2`, com teste que falhava antes. Symlink de arquivo não exercitado (Windows).
-- **Pending:** publicar a 3.0.2; notebook; review do diff da 3.0.2.
+- **Pending:** notebook; review do diff da 3.0.2.
 
 ## 2026-12-01 — 2.0.3: detached worktree (sessão no vault, pc)
 ### checkpoint 14:57
