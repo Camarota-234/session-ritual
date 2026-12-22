@@ -74,7 +74,8 @@ last-full-end: 2026-12-15
 
 Date in the frontmatter, never "today" in the body: write "delivered on 24/08", not "delivered
 today". An event scheduled is not an event that happened: "the meeting is on 27/08" goes to
-`## Now`, never to `## Current state`. An empty section is left out of the file.
+`## Now`, never to `## Current state`. An empty section is left out of the file,
+except `## WIP`: the start reads its header to tell this format from 1.x.
 
 ## Limits
 

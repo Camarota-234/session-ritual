@@ -11,7 +11,7 @@ The author's personal extension lives in `Camarota-234/claude-config` (`ritual-e
 ## WIP
 
 ### 3.0 — publicada, exercitar (since 20/12)
-- Publicada em 22/12 (`main` `b3ce6af`), plugin 3.0.0 instalado no pc e `sync-global.ps1` rodado; `claude-config` em `6b1b76c`.
+- Publicada em 22/12 (3.0.1, que mantém o `## WIP` vazio), plugin instalado no pc e `sync-global.ps1` rodado; `claude-config` em `6b1b76c`.
 - Provado só em headless, num repo descartável. Falta: um fim real aqui; notebook (Python 3, `marketplace update`, `plugin update`, `sync-global.ps1`) antes da próxima sessão dele.
 - Próximo passo: sessão nova, `/session-ritual:session-end` num repo 2.x e conferir migração, poda do Backlog e o `Co-Authored-By` no commit do script.
 
@@ -20,26 +20,22 @@ The author's personal extension lives in `Camarota-234/claude-config` (`ritual-e
 - Next step: in an Orca worktree session, check the briefing shows the `Feature branch:` line.
 
 ## Current state
-- **2.0.2 instalado no pc (28/10, `ff42b43`):** 120 linhas e `## Now` 7 como limites rígidos; o resto vira alvo; commit antes do pull. Por quê: `C:\vault\referencia\contexto-do-inicio-de-sessao.md`.
+- **3.0.1 em `main` e instalada no pc (22/12):** fim sem confirmação, `scripts/ritual.py`, `## WIP`/`## Questions`/`## Backlog`. Spec: `docs/superpowers/specs/2026-12-20-session-ritual-3.0-design.md`. Notebook ainda na 2.0.3 ou anterior.
 - **2.0.0 on `main`** (22/10, `56805e6`; built 21/10 from `d2c362d`): three skills (`session-start`, `session-checkpoint`, `session-end`), `references/` (files, adoption, multi-repo, branches, extension), `scripts/session-start.ps1` and `.sh` with identical output, `hooks/hooks.json` → `scripts/session-hook.sh`, README in English, CHANGELOG, MIT. `claude plugin validate .` passes clean.
 - Tests green on 21/10: `tests/session-start.tests.ps1` (30 checks), `tests/session-start.tests.sh` (parity with the ps1 included), `tests/session-hook.tests.sh`.
 - `origin/main` 1.4.0 (`1d3db50`) merged into `v2.0` on 22/10, manifests stay 2.0.0. Its `## A exercitar` is ported as `## To exercise` (`references/files.md`, the three skills, `tests/format-contract.tests.sh`; green 22/10).
 - Two gaps found on 22/10 in the open Avex sessions (four repos still on a 1.x STATE, one keeping its files in the vault) closed in the same day: `session-end` migrates a 1.x STATE through `adoption.md`; a `**Session files:** `<folder>`` line in `CLAUDE.local.md`/`CLAUDE.md` moves the STATE and LOG (script `.ps1`/`.sh`, hook, three skills, `files.md` "Where the files live"; tests green).
-- Installed on this PC: 2.0.1 (22/10, bumped because the plugin cache is keyed by version). Notebook: 1.3.0.
 
 ## To exercise
 - 3.0 close — **proof:** a real `session-end` on a 2.x STATE migrates it, asks nothing, and the script's commit carries `Co-Authored-By` (since 22/12)
-- 2.0.2 (STATE 120 linhas, alvos por seção, commit antes do pull) — **proof:** um `/session-end` com o STATE acima de
-  um alvo só avisa, sem rodada de corte, e commita antes do `pull --rebase --autostash` (since 28/10)
 - The three 2.0 skills in a real session — **proof:** `/session-ritual:session-start`, `-checkpoint` and `-end` run after reinstall with no 1.x warning (since 21/10)
 - The hook under Claude Code — **proof:** a fresh session in a repo with a STATE opens with the `# Session start by hook` block (since 21/10)
-- The 1.x → 2.0 migration done by the skill — **proof:** a 1.x STATE in another repo gets the migration offer and a one-commit result (since 21/10)
-- `session-end` on a 1.x STATE — **proof:** in a repo still on 1.x, `/session-ritual:session-end` migrates it and the day's commit carries the 2.0 file (since 22/10)
+- `session-end` on a 1.x STATE — **proof:** in a repo still on 1.x, the start or end migrates it to 3.0 and the day's commit carries the new file (since 22/10)
 - `**Session files:**` in `avex-connect-hub` — **proof:** `/session-ritual:session-start` there prints `- Session files:` with the vault folder and creates no `SESSION_*.md` in the repo; `session-end` commits only the vault (since 22/10)
 - `## To exercise` itself — **proof:** a `session-end` turns a *Done, not exercised* into a line here, and a no-focus briefing prints `### To exercise (N)` (since 22/10)
 
 ## Now
-1. Restart, then exercise the three commands here, per the block above. [1h] (measured 22/10)
+1. Restart, then run a real `session-end` here and check the `To exercise` line for the 3.0 close. [15min] (measured 22/12)
 2. Update the notebook to 3.0 (Python 3, marketplace, plugin, `sync-global.ps1`) before its next session there. [30min] (measured 22/12)
 3. Run `session-start` once without `ritual-extend.md`, to prove nothing from the vault leaks into the base. (measured 08/09: never run)
 4. `/code-review` on the 22/10 diff (`56805e6..03fb840`), not run. [30min] (measured 22/10)

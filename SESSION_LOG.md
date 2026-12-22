@@ -3,6 +3,7 @@
 ## 2026-12-22 — 3.0 publicada: fim sem confirmação, ritual.py, WIP/Backlog/Questions (sessão no vault, pc)
 - **Summary:** o fechamento passou a não pedir confirmação; a parte mecânica virou `scripts/ritual.py`.
 - **Done:** `e69616f`, `c4e6f0b`, `61b25d0`, merge `b3ce6af` em `main`; quatro suítes bash, a ps1 e `claude plugin validate .` verdes; teste headless (12 turnos, push ok, dois bugs achados e corrigidos); plugin 3.0.0 instalado no pc, hook do cache respondendo.
+- **Fix 3.0.1:** o fim removia o `## WIP` vazio e o início lia o STATE como 1.x; achado antes de qualquer fim real, com teste cruzando `ritual.py` e `session-start.sh`.
 - **Not exercised:** um fim real com a 3.0; o `Co-Authored-By` no commit feito pelo script; o notebook.
 - **Decisions:** em `C:\vault\pessoal\session-ritual\decisoes\processo.md` (20/12).
 - **Pending:** notebook; nenhum `/code-review` no diff da 3.0.

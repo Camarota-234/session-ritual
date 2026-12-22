@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.1 — 2026-12-22
+
+- Fix: the day close removed an empty `## WIP`, and the next start read the STATE as 1.x and
+  migrated it again. The header now stays.
+
 ## 3.0.0 — 2026-12-20
 
 Breaking: section names and the close changed. Measured on 63 closes: every one asked a question

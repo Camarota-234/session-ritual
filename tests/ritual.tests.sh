@@ -92,7 +92,11 @@ sed -i 's|^- old idea (01/11: parked; back when the client asks)$|- old idea (01
 assert_match "$(cat "$r/SESSION_STATE.md")" 'back 30/01' 'edit: fixture line changed'
 o=$(close "$r" day)
 assert_no_match "$o" '^Archived:' 'edit: a line that only changed its notes is not archived'
-assert_no_match "$(cat "$r/SESSION_STATE.md")" '^## WIP$' 'day: empty section left out'
+assert_match "$(cat "$r/SESSION_STATE.md")" '^## WIP$' 'day: empty WIP header stays (the start reads it as 3.0)'
+assert_no_match "$("$(command -v bash)" "$here/../scripts/session-start.sh" --repo "$(winpath "$r")" --no-pull 2>&1)" '1\.x format' 'day: the next start does not take the STATE for 1.x'
+r=$(make_repo empty-blocked); make_state "$r" "$(printf '## WIP\n\n## Blocked\n\n## Now\n1. a\n')"; commit_all "$r" state
+close "$r" day > /dev/null
+assert_no_match "$(cat "$r/SESSION_STATE.md")" '^## Blocked$' 'day: other empty section left out'
 
 # full close updates last-full-end
 r=$(make_repo full); make_state "$r" "$base"; commit_all "$r" state

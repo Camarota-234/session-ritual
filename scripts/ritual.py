@@ -282,7 +282,8 @@ def close(args):
     day = args.mode in ("day", "full")
     moved, kept_due = expire(secs, today) if day else ([], [])
     if day:
-        secs = [s for s in secs if any(l.strip() for l in s[1])]  # files.md: an empty section is left out
+        # files.md: an empty section is left out, except WIP: its header tells the start this is not 1.x
+        secs = [s for s in secs if s[0] == "WIP" or any(l.strip() for l in s[1])]
     lines = join_sections(pre, secs)
     if day:
         lines = set_frontmatter(lines, "last-session", today.isoformat())
