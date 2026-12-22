@@ -168,9 +168,202 @@ expect "$([ ! -e "$r/docs/sessions/archive.md" ]; echo $?)" 'feature branch: not
 notes=$(make_repo notes); mkdir -p "$notes/proj"; make_state "$notes/proj" "$base"; commit_all "$notes" state
 p=$(make_repo project); printf '**Session files:** `%s`\n' "$(winpath "$notes/proj")" > "$p/CLAUDE.local.md"
 echo code > "$p/app.txt"; git -C "$p" add app.txt
-echo '- x' >> "$notes/proj/SESSION_STATE.md"
-o=$(close "$p" day)
+echo '- x (back when y)' >> "$notes/proj/SESSION_STATE.md"
+o=$(close "$p" day); rc=$?
+expect "$rc" 'session files: close accepted'
+assert_match "$(git -C "$notes" log -1 --format=%s)" '^docs: test day$' 'session files: commit made in their repo'
 assert_match "$(git -C "$notes" show --name-only --format= HEAD)" 'proj/SESSION_STATE.md' 'session files: committed in their repo'
 assert_match "$(git -C "$p" diff --cached --name-only)" '^app\.txt$' 'session files: project repo untouched'
+
+# declared folder missing: refuse, never fall back to the project repo
+p=$(make_repo missing-dir); make_state "$p" "$base"; commit_all "$p" state
+printf '**Session files:** `%s`\n' "$(winpath "$TEST_BASE/nowhere")" > "$p/CLAUDE.local.md"
+o=$(close "$p" day); rc=$?
+expect "$([ $rc -eq 1 ]; echo $?)" 'missing folder: exit 1'
+assert_match "$o" 'does not exist' 'missing folder: says so'
+assert_match "$(git -C "$p" log -1 --format=%s)" '^state$' 'missing folder: project repo not committed'
+
+# a BOM in CLAUDE.local.md or in the STATE (Windows PowerShell 5.1 writes one)
+notes=$(make_repo bom-notes); make_state "$notes" "$base"; commit_all "$notes" state
+p=$(make_repo bom-project)
+printf '\357\273\277**Session files:** `%s`\n' "$(winpath "$notes")" > "$p/CLAUDE.local.md"
+assert_no_match "$(close "$p" day)" 'No SESSION_STATE' 'BOM: Session files line on the first line is read'
+r=$(make_repo bom-state); make_state "$r" "$(printf '\357\273\277%s' "$base")"; commit_all "$r" state
+close "$r" day > /dev/null
+expect "$([ "$(grep -c '^---' "$r/SESSION_STATE.md")" -eq 2 ]; echo $?)" 'BOM: one frontmatter block'
+
+# wrapped items: the indented lines belong to their item
+wrapped='---
+last-session: 2026-12-19
+---
+
+## WIP
+
+## Now
+1. first
+   wrapped first
+
+## Blocked
+- key (waiting on client:
+  the key)
+
+## Backlog
+- due item with a long
+  text (01/12: no ask; back 10/12)
+- later item
+  (back when z)
+'
+r=$(make_repo wrapped); make_state "$r" "$wrapped"; commit_all "$r" state
+o=$(close "$r" day); rc=$?
+expect "$rc" 'wrapped: back on the second line is accepted'
+s=$(cat "$r/SESSION_STATE.md")
+now=$(printf '%s' "$s" | sed -n '/^## Now/,/^## Blocked/p')
+expect "$([ "$(printf '%s' "$now" | sed -n '2,5p')" = "$(printf '1. first\n   wrapped first\n2. due item with a long\n  text (01/12: no ask; back 10/12)')" ]; echo $?)" 'wrapped: moved item arrives whole, after the last Now item'
+assert_no_match "$(printf '%s' "$s" | sed -n '/^## Backlog/,$p')" 'text \(01/12' 'wrapped: nothing left behind in Backlog'
+sed -i '/^- key (waiting on client:$/,/^  the key)$/d' "$r/SESSION_STATE.md"
+close "$r" day > /dev/null
+assert_match "$(cat "$r/docs/sessions/archive.md")" '^- Blocked: key \(waiting on client: the key\)$' 'wrapped: archived whole, on one line'
+
+# Debt: wrapped lines and other bullets are carried, not deleted
+r=$(make_repo debt)
+make_state "$r" '## Debt
+- refactor auth
+  (breaks SSO, see PR 12)
+* star bullet
+loose prose'
+commit_all "$r" state
+close "$r" partial > /dev/null
+s=$(cat "$r/SESSION_STATE.md")
+assert_match "$s" '^  \(breaks SSO, see PR 12\)$' 'debt: wrapped line kept'
+assert_match "$s" '^- star bullet$' 'debt: * bullet kept'
+assert_match "$s" '^- loose prose$' 'debt: prose kept'
+
+# a line removed before an intermediate commit still reaches the archive
+r=$(make_repo between); make_state "$r" "$base"; commit_all "$r" state
+close "$r" day > /dev/null
+sed -i '/old idea/d' "$r/SESSION_STATE.md"
+close "$r" checkpoint > /dev/null
+close "$r" day > /dev/null
+assert_match "$(cat "$r/docs/sessions/archive.md" 2> /dev/null)" 'old idea' 'archive: line removed before a checkpoint is archived'
+close "$r" day > /dev/null
+expect "$([ "$(grep -c 'old idea' "$r/docs/sessions/archive.md")" -eq 1 ]; echo $?)" 'archive: a second close does not repeat it'
+
+# a commit that fails, then a rerun: nothing doubled, nothing left out
+r=$(make_repo hook); make_state "$r" "$base"
+printf '# Session log — t\n\n## 2026-12-02 — dec\n- d\n\n## 2026-11-28 — nov\n- n\n' > "$r/SESSION_LOG.md"
+commit_all "$r" state
+sed -i '/old idea/d' "$r/SESSION_STATE.md"
+notes=$r; p=$(make_repo hook-project)
+printf '**Session files:** `%s`\n' "$(winpath "$notes")" > "$p/CLAUDE.local.md"
+git -C "$notes" config core.hooksPath .git/hooks
+printf '#!/bin/sh\nexit 1\n' > "$notes/.git/hooks/pre-commit"; chmod +x "$notes/.git/hooks/pre-commit"
+o=$(close "$p" day); rc=$?
+expect "$([ $rc -eq 1 ]; echo $?)" 'failed commit: exit 1'
+rm "$notes/.git/hooks/pre-commit"
+close "$p" day > /dev/null
+expect "$([ "$(grep -c 'old idea' "$notes/docs/sessions/archive.md")" -eq 1 ]; echo $?)" 'failed commit: archive not doubled'
+expect "$([ -z "$(git -C "$notes" status --porcelain)" ]; echo $?)" 'failed commit: rerun commits the rotated month too'
+
+# due items come back even when Now was emptied and dropped
+r=$(make_repo no-now); make_state "$r" "$(printf '## WIP\n\n## Backlog\n- due (back 01/12)\n')"; commit_all "$r" state
+o=$(close "$r" day)
+assert_match "$o" '^Backlog → Now: due' 'no Now section: due item is reported'
+assert_match "$(cat "$r/SESSION_STATE.md")" '^1\. due \(back 01/12\)$' 'no Now section: created for it'
+
+# impossible dates
+r=$(make_repo date); make_state "$r" "$(printf '## Backlog\n- cert (20/12: later; back 31/02)\n')"
+o=$(close "$r" day); rc=$?
+expect "$([ $rc -eq 2 ]; echo $?)" 'date: 31/02 refused'
+make_state "$r" "$(printf '## Now\n\n## Backlog\n- leap (back 29/02)\n')"; commit_all "$r" state
+assert_match "$(close "$r" day 2028-03-01)" '^Backlog → Now: leap' 'date: 29/02 due in a leap year'
+make_state "$r" "$(printf '## Now\n\n## Backlog\n- leap (back 29/02)\n')"
+assert_no_match "$(close "$r" day 2027-12-15)" 'Backlog → Now' 'date: 29/02 not due before it comes'
+
+# nothing new to commit, with an unrelated file modified: still no error
+r=$(make_repo dirty); make_state "$r" "$base"; commit_all "$r" state
+close "$r" day > /dev/null
+echo edit >> "$r/README.md"
+o=$(close "$r" day); rc=$?
+expect "$rc" 'dirty tree, nothing staged: exit 0'
+assert_match "$o" '^Commit: nothing to commit$' 'dirty tree: says nothing to commit'
+
+# pull that conflicts: nothing half done, no markers committed
+pair() { # pair <name> → $a and $b, two clones of one bare remote
+    remote="$TEST_BASE/$1.git"; git init -q --bare -b main "$remote"
+    a=$(make_repo "$1-a"); make_state "$a" "$base"; commit_all "$a" state
+    git -C "$a" remote add origin "$(winpath "$remote")"; git -C "$a" push -q -u origin main
+    b="$TEST_BASE/$1-b"; git clone -q -c core.autocrlf=false "$(winpath "$remote")" "$b"
+}
+pair conflict
+sed -i 's/^- works$/- works A/' "$a/SESSION_STATE.md"; commit_all "$a" a; git -C "$a" push -q
+sed -i 's/^- works$/- works B/' "$b/SESSION_STATE.md"
+o=$(close "$b" day); rc=$?
+expect "$([ $rc -eq 1 ]; echo $?)" 'conflict: exit 1'
+assert_match "$o" 'Push failed' 'conflict: says the push failed'
+expect "$([ ! -e "$b/.git/rebase-merge" ] && [ ! -e "$b/.git/rebase-apply" ]; echo $?)" 'conflict: rebase aborted'
+close "$b" day > /dev/null
+assert_no_match "$(git -C "$b" show HEAD:SESSION_STATE.md)" '^(<<<<<<<|>>>>>>>)' 'conflict: no markers committed on rerun'
+assert_match "$(git -C "$b" show HEAD:SESSION_STATE.md)" 'works B' 'conflict: local close kept'
+
+pair stash
+echo from-a >> "$a/README.md"; commit_all "$a" a; git -C "$a" push -q
+echo from-b >> "$b/README.md"
+o=$(close "$b" day); rc=$?
+expect "$([ $rc -eq 1 ]; echo $?)" 'autostash conflict: exit 1'
+assert_no_match "$o" '^Push: ok' 'autostash conflict: not reported as ok'
+o=$(close "$b" day); rc=$?
+assert_match "$o" 'unresolved conflicts' 'autostash conflict: next close refuses'
+
+pair offline
+git -C "$b" remote set-url origin "$(winpath "$TEST_BASE/gone.git")"
+echo '- x (back when y)' >> "$b/SESSION_STATE.md"
+o=$(close "$b" day); rc=$?
+expect "$([ $rc -eq 1 ]; echo $?)" 'fetch failure: exit 1'
+assert_match "$o" 'Push failed' 'fetch failure: reported'
+
+# detached worktree: commit only
+pair detached
+git -C "$a" worktree add -q --detach "$(winpath "$TEST_BASE/detached-wt")"
+echo '- x (back when y)' >> "$TEST_BASE/detached-wt/SESSION_STATE.md"
+o=$(close "$TEST_BASE/detached-wt" day); rc=$?
+expect "$rc" 'detached: exit 0'
+assert_match "$o" '^Push: not run \(detached HEAD\)$' 'detached: push skipped'
+
+# a feature branch that tracks origin/main is pushed under its own name, not rebased
+pair tracking
+git -C "$b" checkout -q -b feat/t origin/main
+echo from-a >> "$a/README.md"; commit_all "$a" a; git -C "$a" push -q
+echo '- note' >> "$b/SESSION_LOG.md"
+before=$(git -C "$b" rev-parse HEAD)
+o=$(close "$b" day); rc=$?
+expect "$rc" 'tracking main: exit 0'
+expect "$([ "$(git -C "$b" rev-parse HEAD~1)" = "$before" ]; echo $?)" 'tracking main: branch not rebased'
+expect "$([ "$(git -C "$remote" rev-parse feat/t 2> /dev/null)" = "$(git -C "$b" rev-parse HEAD)" ]; echo $?)" 'tracking main: pushed to its own branch'
+
+# a repo may ship links: nothing is written through them, out of the folder or into .git
+link() { # link <target> <link>: symlink, or a junction for a folder on Windows
+    "$py" -c 'import os,sys; os.symlink(sys.argv[1], sys.argv[2], target_is_directory=os.path.isdir(sys.argv[1]))' "$(winpath "$1")" "$(winpath "$2")" 2> /dev/null && return 0
+    [ -d "$1" ] && command -v cmd > /dev/null 2>&1 && MSYS2_ARG_CONV_EXCL='*' cmd /c mklink /J "$(cygpath -w "$2")" "$(cygpath -w "$1")" > /dev/null 2>&1
+}
+nov='# Session log — t\n\n## 2026-11-28 — nov\n- payload\n'
+r=$(make_repo link-file); make_state "$r" "$base"; printf "$nov" > "$r/SESSION_LOG.md"; commit_all "$r" state
+mkdir -p "$r/docs/sessions"; echo untouched > "$TEST_BASE/victim"
+if link "$TEST_BASE/victim" "$r/docs/sessions/2026-11.md"; then
+    o=$(close "$r" day); rc=$?
+    expect "$([ $rc -eq 1 ]; echo $?)" 'file link: close refused'
+    expect "$([ "$(cat "$TEST_BASE/victim")" = untouched ]; echo $?)" 'file link: target outside untouched'
+else
+    skip 'file symlinks not available here'
+fi
+r=$(make_repo link-dir); make_state "$r" "$base"; printf "$nov" > "$r/SESSION_LOG.md"; commit_all "$r" state
+mkdir -p "$r/docs" "$TEST_BASE/outside"
+if link "$TEST_BASE/outside" "$r/docs/sessions"; then
+    o=$(close "$r" day); rc=$?
+    expect "$([ $rc -eq 1 ]; echo $?)" 'folder link: close refused'
+    assert_match "$o" 'is a link' 'folder link: says why'
+    expect "$([ -z "$(ls -A "$TEST_BASE/outside")" ]; echo $?)" 'folder link: nothing written outside'
+else
+    skip 'folder links not available here'
+fi
 
 finish

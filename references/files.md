@@ -144,7 +144,8 @@ Moves:
 - **Arise:** a new item is born in `## Now` (if it will be done) or `## Backlog` (if not).
 - **Prune, without asking:** an obsolete, duplicated, or long-overdue item with no request behind
   it leaves; the end report lists `Backlog −N` with the reason for each. The script appends every
-  Blocked/Backlog line that left the STATE to `docs/sessions/archive.md`, so nothing is lost.
+  Blocked/Backlog line that left the STATE since the last day close to `docs/sessions/archive.md`.
+  It refuses to write through a link.
 
 ## Questions
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.0.2 — 2026-12-22
+
+Fixes from a code and security review of the 3.0 script.
+
+- Security: the close refuses when a session file, the archive or a monthly file is a link or sits
+  under one. A cloned repo could make the rotation append to a file outside it.
+- An item is its line plus the indented lines under it: a wrapped `back` counts, and a moved,
+  archived or migrated item goes whole. `## Debt` keeps `* ` bullets and loose prose.
+- The archive compares with the STATE since the last day close, not only `HEAD`, and a rerun
+  does not repeat lines.
+- A pull that conflicts is aborted; the close refuses while conflicts or a rebase are pending.
+- A detached HEAD only commits; a branch tracking another one is pushed, not rebased.
+- A declared `Session files:` folder that does not exist refuses the close.
+- Due items come back when `## Now` was empty; impossible dates are refused; BOMs are read;
+  nothing to commit is no longer an error.
+
 ## 3.0.1 — 2026-12-22
 
 - Fix: the day close removed an empty `## WIP`, and the next start read the STATE as 1.x and
