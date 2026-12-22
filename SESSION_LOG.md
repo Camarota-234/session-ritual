@@ -8,7 +8,7 @@
 - **Decisions:** em `C:\vault\pessoal\session-ritual\decisoes\processo.md` (20/12).
 - **Review (22/12):** código e segurança no diff da 3.0; dez achados, um HIGH de segurança (escrita através de link) e dois menores corrigidos em `fix/3.0.2`, com teste que falhava antes. Symlink de arquivo não exercitado (Windows).
 - **Review da 3.0.2 (22/12):** dois HIGH de segurança (git em repo bare embutido, em toda 3.0.x; `.MD` symlink no macOS) e cinco bugs corrigidos em `fix/3.0.3`, com teste antes. Symlink de arquivo não exercitado.
-- **Pending:** publicar a 3.0.3; notebook; `Session files:` no `CLAUDE.md` versionado (decisão do João).
+- **Pending:** notebook; review do diff da 3.0.3; `Session files:` no `CLAUDE.md` versionado (decisão do João).
 
 ## 2026-12-01 — 2.0.3: detached worktree (sessão no vault, pc)
 ### checkpoint 14:57

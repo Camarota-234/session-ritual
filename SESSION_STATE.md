@@ -14,7 +14,7 @@ The author's personal extension lives in `Camarota-234/claude-config` (`ritual-e
 - Publicada em 22/12 (3.0.1, que mantém o `## WIP` vazio), plugin instalado no pc e `sync-global.ps1` rodado; `claude-config` em `6b1b76c`.
 - Provado só em headless, num repo descartável. Falta: um fim real aqui; notebook (Python 3, `marketplace update`, `plugin update`, `sync-global.ps1`) antes da próxima sessão dele.
 - 3.0.2 (review de código e segurança) publicada em 22/12 e instalada no pc; a suíte do ritual passa contra o script do cache.
-- 3.0.3 (segurança: repo bare embutido e `.MD` symlink; `fix/3.0.3`) **não publicada**: com o ok, ff em `main`, push, marketplace e plugin update. Até lá, sem `session-end` em repo escrito por outra pessoa.
+- 3.0.3 (segurança) publicada em 22/12 e instalada no pc; suíte do ritual verde contra o cache. Notebook: conferir `git --version` >= 2.38.
 - Próximo passo: sessão nova, `/session-ritual:session-end` num repo 2.x e conferir migração, poda do Backlog e o `Co-Authored-By` no commit do script.
 
 ### 2.0.3 — detached worktree, on `main` (since 01/12)
@@ -22,7 +22,7 @@ The author's personal extension lives in `Camarota-234/claude-config` (`ritual-e
 - Next step: in an Orca worktree session, check the briefing shows the `Feature branch:` line.
 
 ## Current state
-- **3.0.2 em `main` e instalada no pc (22/12):** fim sem confirmação, `scripts/ritual.py`, `## WIP`/`## Questions`/`## Backlog`. Spec: `docs/superpowers/specs/2026-12-20-session-ritual-3.0-design.md`. Notebook ainda na 2.0.3 ou anterior.
+- **3.0.3 em `main` e instalada no pc (22/12):** fim sem confirmação, `scripts/ritual.py`, `## WIP`/`## Questions`/`## Backlog`. Spec: `docs/superpowers/specs/2026-12-20-session-ritual-3.0-design.md`. Notebook ainda na 2.0.3 ou anterior.
 - **2.0.0 on `main`** (22/10, `56805e6`; built 21/10 from `d2c362d`): three skills (`session-start`, `session-checkpoint`, `session-end`), `references/` (files, adoption, multi-repo, branches, extension), `scripts/session-start.ps1` and `.sh` with identical output, `hooks/hooks.json` → `scripts/session-hook.sh`, README in English, CHANGELOG, MIT. `claude plugin validate .` passes clean.
 - Tests green on 21/10: `tests/session-start.tests.ps1` (30 checks), `tests/session-start.tests.sh` (parity with the ps1 included), `tests/session-hook.tests.sh`.
 - `origin/main` 1.4.0 (`1d3db50`) merged into `v2.0` on 22/10, manifests stay 2.0.0. Its `## A exercitar` is ported as `## To exercise` (`references/files.md`, the three skills, `tests/format-contract.tests.sh`; green 22/10).
