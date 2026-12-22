@@ -10,10 +10,10 @@ The author's personal extension lives in `Camarota-234/claude-config` (`ritual-e
 
 ## WIP
 
-### 3.0 — publicar e exercitar — branch `v3.0` (since 20/12)
-- Spec: `docs/superpowers/specs/2026-12-20-session-ritual-3.0-design.md`. Construída em 20/12: `ritual.py` + skills + references + testes (quatro suítes verdes, `claude plugin validate .` ok), versão 3.0.0.
-- Falta: teste headless com `--plugin-dir`, merge em `main` e push (é a publicação: só com o ok do João), `marketplace update` + reinstalar nas duas máquinas, global-CLAUDE.md do claude-config com `## WIP`.
-- Próximo passo: depois do ok, `git checkout main && git merge --ff-only v3.0 && git push`.
+### 3.0 — publicada, exercitar (since 20/12)
+- Publicada em 22/12 (`main` `b3ce6af`), plugin 3.0.0 instalado no pc e `sync-global.ps1` rodado; `claude-config` em `6b1b76c`.
+- Provado só em headless, num repo descartável. Falta: um fim real aqui; notebook (Python 3, `marketplace update`, `plugin update`, `sync-global.ps1`) antes da próxima sessão dele.
+- Próximo passo: sessão nova, `/session-ritual:session-end` num repo 2.x e conferir migração, poda do Backlog e o `Co-Authored-By` no commit do script.
 
 ### 2.0.3 — detached worktree, on `main` (since 01/12)
 - Done: `session-start.ps1`/`.sh` print the `Feature branch:` line in a detached-HEAD worktree too (Orca, agent isolation); a detached main checkout still does not. Tests green in both shells (`73ef753`), installed on the pc.
@@ -28,6 +28,7 @@ The author's personal extension lives in `Camarota-234/claude-config` (`ritual-e
 - Installed on this PC: 2.0.1 (22/10, bumped because the plugin cache is keyed by version). Notebook: 1.3.0.
 
 ## To exercise
+- 3.0 close — **proof:** a real `session-end` on a 2.x STATE migrates it, asks nothing, and the script's commit carries `Co-Authored-By` (since 22/12)
 - 2.0.2 (STATE 120 linhas, alvos por seção, commit antes do pull) — **proof:** um `/session-end` com o STATE acima de
   um alvo só avisa, sem rodada de corte, e commita antes do `pull --rebase --autostash` (since 28/10)
 - The three 2.0 skills in a real session — **proof:** `/session-ritual:session-start`, `-checkpoint` and `-end` run after reinstall with no 1.x warning (since 21/10)
@@ -39,7 +40,7 @@ The author's personal extension lives in `Camarota-234/claude-config` (`ritual-e
 
 ## Now
 1. Restart, then exercise the three commands here, per the block above. [1h] (measured 22/10)
-2. Update the notebook (marketplace, plugin, `sync-global.ps1`) and migrate its repos' STATEs. [1h] (measured 22/10)
+2. Update the notebook to 3.0 (Python 3, marketplace, plugin, `sync-global.ps1`) before its next session there. [30min] (measured 22/12)
 3. Run `session-start` once without `ritual-extend.md`, to prove nothing from the vault leaks into the base. (measured 08/09: never run)
 4. `/code-review` on the 22/10 diff (`56805e6..03fb840`), not run. [30min] (measured 22/10)
 

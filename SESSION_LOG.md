@@ -1,5 +1,12 @@
 # Log de sessões — session-ritual
 
+## 2026-12-22 — 3.0 publicada: fim sem confirmação, ritual.py, WIP/Backlog/Questions (sessão no vault, pc)
+- **Summary:** o fechamento passou a não pedir confirmação; a parte mecânica virou `scripts/ritual.py`.
+- **Done:** `e69616f`, `c4e6f0b`, `61b25d0`, merge `b3ce6af` em `main`; quatro suítes bash, a ps1 e `claude plugin validate .` verdes; teste headless (12 turnos, push ok, dois bugs achados e corrigidos); plugin 3.0.0 instalado no pc, hook do cache respondendo.
+- **Not exercised:** um fim real com a 3.0; o `Co-Authored-By` no commit feito pelo script; o notebook.
+- **Decisions:** em `C:\vault\pessoal\session-ritual\decisoes\processo.md` (20/12).
+- **Pending:** notebook; nenhum `/code-review` no diff da 3.0.
+
 ## 2026-12-01 — 2.0.3: detached worktree (sessão no vault, pc)
 ### checkpoint 14:57
 - **Done:** worktree em detached HEAD passa a receber a linha `Feature branch:`; `references/branches.md` diz "detached included"; teste novo nas duas suítes (ps1 e sh, as três suítes bash verdes); 2.0.3 (`73ef753`) publicada e instalada. Motivo: o Orca cria worktrees por tarefa, alguns em detached HEAD; a regra do STATE em branch já existia e valia para eles.
