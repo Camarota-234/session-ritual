@@ -43,3 +43,4 @@ The author's personal extension lives in `Camarota-234/claude-config` (`ritual-e
 - Start scripts e hook não veem `Session files:` na 1ª linha de um arquivo com BOM (22/12: anterior à 3.0; back when um início ignorar a pasta declarada)
 - `git` rodado à mão pelo modelo na pasta `Session files:` não tem a proteção contra repo bare (22/12: só o script tem; back when uma skill passar a mandar rodar git lá)
 - Linha que sai do STATE pela segunda vez não é arquivada de novo (22/12: nit do review; back when faltar uma saída no arquivo morto)
+- O marcador `- (none)` de um STATE antigo vai para o arquivo morto como se fosse item (22/12: ruído no primeiro fim; back when aparecer em outro repo)
