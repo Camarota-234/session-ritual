@@ -403,6 +403,7 @@ r=$(make_repo ignored); printf 'SESSION_STATE.md\n' > "$r/.gitignore"; commit_al
 o=$(close "$r" partial); rc=$?
 expect "$rc" 'ignored STATE: exit 0'
 assert_match "$o" '^Commit: nothing to commit$' 'ignored STATE: nothing to commit'
+assert_match "$o" '^Ignored by git, not committed: SESSION_STATE\.md$' 'ignored STATE: named'
 
 # the archive keeps the last wording of a removed line
 r=$(make_repo wording); make_state "$r" "$base"; commit_all "$r" state

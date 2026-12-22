@@ -409,7 +409,11 @@ def linked(sdir):
 
 
 def commit_and_push(top, paths, args, out, only, day):
-    existing = [str(p) for p in paths if p.exists() and git(top, "check-ignore", "-q", "--", str(p)).returncode != 0]
+    present = [p for p in paths if p.exists()]
+    ignored = [p for p in present if git(top, "check-ignore", "-q", "--", str(p)).returncode == 0]
+    existing = [str(p) for p in present if p not in ignored]
+    if ignored:
+        out.append("Ignored by git, not committed: " + ", ".join(p.name for p in ignored))
 
     def failed(r):
         print("\n".join(out))

@@ -17,7 +17,8 @@ every branch writes the STATE whole.
   - their **own block** in `## WIP` (title ending with the branch name);
   - nothing in `## Questions`, `## Current state`, `## To exercise`, `## Now`, `## Blocked`, `## Backlog`.
   - `ritual.py close` sees the branch and only commits (and pushes, on a day end; a detached HEAD
-    only commits): no expiry, no frontmatter, no archive.
+    only commits): no expiry, no frontmatter, no archive. A branch that tracks a differently named
+    one (created from `origin/main`) is committed, not pushed, and the close says so.
 - The start script prints, on a feature branch, the line
   `- Feature branch: STATE is owned by <main>; this branch writes only its ## WIP block and the LOG.`
   The briefing repeats it in one line and the session follows it.
