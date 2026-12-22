@@ -15,6 +15,10 @@ The author's personal extension lives in `Camarota-234/claude-config` (`ritual-e
 - Falta: teste headless com `--plugin-dir`, merge em `main` e push (é a publicação: só com o ok do João), `marketplace update` + reinstalar nas duas máquinas, global-CLAUDE.md do claude-config com `## WIP`.
 - Próximo passo: depois do ok, `git checkout main && git merge --ff-only v3.0 && git push`.
 
+### 2.0.3 — detached worktree, on `main` (since 01/12)
+- Done: `session-start.ps1`/`.sh` print the `Feature branch:` line in a detached-HEAD worktree too (Orca, agent isolation); a detached main checkout still does not. Tests green in both shells (`73ef753`), installed on the pc.
+- Next step: in an Orca worktree session, check the briefing shows the `Feature branch:` line.
+
 ## Current state
 - **2.0.2 instalado no pc (28/10, `ff42b43`):** 120 linhas e `## Now` 7 como limites rígidos; o resto vira alvo; commit antes do pull. Por quê: `C:\vault\referencia\contexto-do-inicio-de-sessao.md`.
 - **2.0.0 on `main`** (22/10, `56805e6`; built 21/10 from `d2c362d`): three skills (`session-start`, `session-checkpoint`, `session-end`), `references/` (files, adoption, multi-repo, branches, extension), `scripts/session-start.ps1` and `.sh` with identical output, `hooks/hooks.json` → `scripts/session-hook.sh`, README in English, CHANGELOG, MIT. `claude plugin validate .` passes clean.
